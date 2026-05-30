@@ -1,0 +1,1501 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>World City Kids Racer V12</title>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #60a5fa 0%, #1e3a8a 48%, #020617 100%);
+      font-family: Arial, sans-serif;
+      color: white;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+    }
+
+    .app {
+      width: min(100vw, 460px);
+      height: 100vh;
+      max-height: 900px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .title {
+      text-align: center;
+      font-size: 22px;
+      font-weight: 900;
+      letter-spacing: 0.4px;
+      text-shadow: 0 3px 0 #0f172a;
+    }
+
+    .city-card {
+      background: linear-gradient(180deg, rgba(255,255,255,0.18), rgba(255,255,255,0.08));
+      border: 1px solid rgba(255,255,255,0.22);
+      border-radius: 16px;
+      padding: 8px 10px;
+      text-align: center;
+      box-shadow: inset 0 0 15px rgba(255,255,255,0.08);
+    }
+    .city-name { font-size: 18px; font-weight: 900; }
+    .city-sub { font-size: 12px; opacity: 0.9; margin-top: 2px; }
+
+    .top-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 6px;
+    }
+
+    .mini-btn {
+      border: none;
+      border-radius: 12px;
+      padding: 8px 6px;
+      background: linear-gradient(180deg, #334155, #1e293b);
+      color: white;
+      font-size: 12px;
+      font-weight: 900;
+      box-shadow: 0 4px 0 #020617;
+      cursor: pointer;
+    }
+
+    .hud {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 5px;
+    }
+
+    .hud-box {
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.18);
+      border-radius: 12px;
+      padding: 6px 2px;
+      text-align: center;
+    }
+    .hud-label { font-size: 9px; opacity: 0.78; }
+    .hud-value { font-size: 14px; font-weight: 900; margin-top: 2px; }
+
+    .mission-box {
+      background: rgba(15, 23, 42, 0.76);
+      border: 1px solid rgba(255,255,255,0.16);
+      border-radius: 13px;
+      padding: 7px 10px;
+      font-size: 12px;
+      line-height: 1.35;
+      min-height: 40px;
+    }
+
+    .game-wrap {
+      width: 100%;
+      flex: 1;
+      min-height: 0;
+      position: relative;
+      border-radius: 22px;
+      overflow: hidden;
+      border: 4px solid #fde047;
+      background: #111827;
+      box-shadow: 0 16px 35px rgba(0,0,0,0.45);
+    }
+
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(5, 8, 22, 0.86);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 18px;
+      z-index: 10;
+      text-align: center;
+    }
+    .overlay.hidden { display: none; }
+
+    .panel {
+      width: 100%;
+      max-width: 350px;
+      background: linear-gradient(180deg, #ffffff 0%, #e0f2fe 100%);
+      color: #111827;
+      border: 4px solid #111827;
+      border-radius: 24px;
+      padding: 18px;
+      box-shadow: 0 15px 0 #93c5fd, 0 23px 40px rgba(0,0,0,0.45);
+    }
+    .panel h2 {
+      margin: 0 0 9px;
+      font-size: 27px;
+      font-weight: 900;
+    }
+    .panel p {
+      margin: 7px 0;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .choice-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+      margin: 10px 0;
+    }
+
+    .choice {
+      border: 3px solid #d1d5db;
+      border-radius: 15px;
+      background: #f9fafb;
+      padding: 9px 4px;
+      font-size: 13px;
+      font-weight: 900;
+      cursor: pointer;
+      color: #111827;
+    }
+
+    .choice.active {
+      border-color: #f97316;
+      background: #ffedd5;
+      transform: scale(1.03);
+    }
+
+    .start-btn {
+      width: 100%;
+      border: none;
+      border-radius: 16px;
+      background: linear-gradient(180deg, #f97316, #dc2626);
+      color: white;
+      padding: 14px;
+      margin-top: 12px;
+      font-size: 17px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 7px 0 #7f1d1d;
+    }
+
+    .controls {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 12px;
+      padding-top: 2px;
+    }
+
+    .control-btn {
+      border: none;
+      cursor: pointer;
+      color: white;
+      font-weight: 900;
+      box-shadow: 0 6px 0 rgba(0,0,0,0.35);
+    }
+
+    .arrow-btn {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      font-size: 24px;
+      background: linear-gradient(180deg, #38bdf8, #2563eb);
+    }
+
+    .pause-btn {
+      min-width: 78px;
+      height: 44px;
+      border-radius: 14px;
+      font-size: 13px;
+      background: linear-gradient(180deg, #64748b, #334155);
+      padding: 0 14px;
+    }
+
+    .ad-box {
+      background: rgba(250, 204, 21, 0.17);
+      border: 1px dashed rgba(250, 204, 21, 0.75);
+      border-radius: 12px;
+      padding: 7px;
+      text-align: center;
+      font-size: 11px;
+      color: #fef3c7;
+    }
+
+    .tip {
+      text-align: center;
+      font-size: 11px;
+      opacity: 0.75;
+    }
+
+    .flash {
+      animation: flashText 0.45s ease-in-out;
+    }
+
+    @keyframes flashText {
+      0% { transform: scale(1); color: white; }
+      50% { transform: scale(1.28); color: #facc15; }
+      100% { transform: scale(1); color: white; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="title">🌍 WORLD CITY KIDS RACER V12</div>
+
+    <div class="city-card">
+      <div class="city-name" id="cityName">서울 SEOUL</div>
+      <div class="city-sub" id="citySub">대한민국 · N서울타워 도심 드라이브</div>
+    </div>
+
+    <div class="top-row">
+      <button class="mini-btn" id="bgmBtn">🎵 BGM ON</button>
+      <button class="mini-btn" id="voiceBtn">🗣️ VOICE ON</button>
+      <button class="mini-btn" id="resetBtn">🏆 RESET</button>
+    </div>
+
+    <div class="hud">
+      <div class="hud-box"><div class="hud-label">CITY</div><div class="hud-value" id="tourText">1/5</div></div>
+      <div class="hud-box"><div class="hud-label">LAP</div><div class="hud-value" id="lapText">1/5</div></div>
+      <div class="hud-box"><div class="hud-label">SCORE</div><div class="hud-value" id="scoreText">0</div></div>
+      <div class="hud-box"><div class="hud-label">COIN</div><div class="hud-value" id="coinText">0</div></div>
+      <div class="hud-box"><div class="hud-label">ITEM</div><div class="hud-value" id="itemText">-</div></div>
+    </div>
+
+    <div class="mission-box" id="missionBox">도시별 5바퀴 완주 후 다음 도시로 이동합니다.</div>
+
+    <div class="game-wrap">
+      <canvas id="gameCanvas"></canvas>
+
+      <div class="overlay" id="startOverlay">
+        <div class="panel">
+          <h2>REAL CITY TOUR</h2>
+          <p>더 사실적인 차량과 배경으로 세계 도시를 달려보세요.</p>
+          <p>서울 → 베이징 → 뉴욕 → 파리 → 도쿄 순서로 이동합니다.</p>
+          <p><b>차량 선택</b></p>
+          <div class="choice-grid">
+            <div class="choice active" data-car="#ef4444">🚗 RED</div>
+            <div class="choice" data-car="#2563eb">🚙 BLUE</div>
+            <div class="choice" data-car="#f59e0b">🏎️ GOLD</div>
+          </div>
+          <button class="start-btn" id="startBtn">START</button>
+        </div>
+      </div>
+
+      <div class="overlay hidden" id="countOverlay"><div class="panel"><h2 id="countText">3</h2></div></div>
+
+      <div class="overlay hidden" id="pauseOverlay">
+        <div class="panel">
+          <h2>PAUSE</h2>
+          <p>잠시 쉬는 중입니다.</p>
+          <button class="start-btn" id="resumeBtn">RESUME</button>
+        </div>
+      </div>
+
+      <div class="overlay hidden" id="gameOverOverlay">
+        <div class="panel">
+          <h2 id="gameOverTitle">GAME OVER</h2>
+          <p id="finalText">Result</p>
+          <button class="start-btn" id="restartBtn">RESTART</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="ad-box">실제 구글맵 이미지를 직접 쓰는 대신 도시 분위기를 반영한 배경으로 구성했습니다.</div>
+
+    <div class="controls">
+      <button class="control-btn arrow-btn" id="leftBtn">◀</button>
+      <button class="control-btn pause-btn" id="pauseBtn">PAUSE</button>
+      <button class="control-btn arrow-btn" id="rightBtn">▶</button>
+    </div>
+
+    <div class="tip">키보드: ← → 이동 / Space 일시정지</div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById("gameCanvas");
+    const ctx = canvas.getContext("2d");
+
+    const cityNameEl = document.getElementById("cityName");
+    const citySubEl = document.getElementById("citySub");
+    const tourText = document.getElementById("tourText");
+    const lapText = document.getElementById("lapText");
+    const scoreText = document.getElementById("scoreText");
+    const coinText = document.getElementById("coinText");
+    const itemText = document.getElementById("itemText");
+    const missionBox = document.getElementById("missionBox");
+
+    const startOverlay = document.getElementById("startOverlay");
+    const countOverlay = document.getElementById("countOverlay");
+    const pauseOverlay = document.getElementById("pauseOverlay");
+    const gameOverOverlay = document.getElementById("gameOverOverlay");
+    const countText = document.getElementById("countText");
+    const finalText = document.getElementById("finalText");
+    const gameOverTitle = document.getElementById("gameOverTitle");
+
+    const startBtn = document.getElementById("startBtn");
+    const restartBtn = document.getElementById("restartBtn");
+    const resumeBtn = document.getElementById("resumeBtn");
+    const leftBtn = document.getElementById("leftBtn");
+    const rightBtn = document.getElementById("rightBtn");
+    const pauseBtn = document.getElementById("pauseBtn");
+    const bgmBtn = document.getElementById("bgmBtn");
+    const voiceBtn = document.getElementById("voiceBtn");
+    const resetBtn = document.getElementById("resetBtn");
+    const carChoices = document.querySelectorAll("[data-car]");
+
+    const cities = [
+      { name: "서울 SEOUL", sub: "대한민국 · N서울타워 도심 드라이브", bgTop: "#7dd3fc", bgMid: "#60a5fa", landmark: "seoul", voice: "서울 코스 시작! 남산타워가 보여요!" },
+      { name: "베이징 BEIJING", sub: "중국 · 만리장성 느낌의 외곽 코스", bgTop: "#fdba74", bgMid: "#f97316", landmark: "beijing", voice: "베이징 코스 시작! 길게 뻗은 성벽이 보여요!" },
+      { name: "뉴욕 NEW YORK", sub: "미국 · 자유의 여신상 도심 코스", bgTop: "#86efac", bgMid: "#22c55e", landmark: "newyork", voice: "뉴욕 코스 시작! 빌딩 숲 속을 달려요!" },
+      { name: "파리 PARIS", sub: "프랑스 · 에펠탑 시티 코스", bgTop: "#d8b4fe", bgMid: "#a855f7", landmark: "paris", voice: "파리 코스 시작! 에펠탑 옆을 달립니다!" },
+      { name: "도쿄 TOKYO", sub: "일본 · 도쿄타워 시티 코스", bgTop: "#f9a8d4", bgMid: "#ec4899", landmark: "tokyo", voice: "도쿄 코스 시작! 도쿄타워로 출발!" }
+    ];
+
+    let W = 0, H = 0;
+    const LANE_COUNT = 4;
+    const road = { x: 0, w: 0, laneW: 0, lineOffset: 0 };
+
+    let player;
+    let enemies = [];
+    let coins = [];
+    let items = [];
+    let particles = [];
+
+    let gameState = "ready";
+    let selectedCarColor = "#ef4444";
+
+    let cityIndex = 0;
+    const totalCities = cities.length;
+    const lapsPerCity = 5;
+    let lapInCity = 1;
+
+    let score = 0;
+    let coinsCollected = 0;
+    let bestScore = Number(localStorage.getItem("worldCityRacerBestV12") || 0);
+
+    let baseSpeed = 250;
+    let currentSpeed = 250;
+    let distance = 0;
+    let distanceToFinish = 2200;
+
+    let enemySpawnTimer = 0;
+    let coinSpawnTimer = 0;
+    let itemSpawnTimer = 0;
+
+    let slowTimer = 0;
+    let shieldTimer = 0;
+
+    let finishSequence = false;
+    let finishTriggered = false;
+    let finishLineY = -120;
+
+    let animationId = null;
+    let lastTime = 0;
+
+    let audioCtx = null;
+    let bgmOn = true;
+    let voiceOn = true;
+    let bgmInterval = null;
+    let bgmStep = 0;
+
+    function currentCity() { return cities[cityIndex]; }
+
+    function updateCityUI() {
+      const c = currentCity();
+      cityNameEl.textContent = c.name;
+      citySubEl.textContent = c.sub;
+      tourText.textContent = `${cityIndex + 1}/${totalCities}`;
+      lapText.textContent = `${lapInCity}/${lapsPerCity}`;
+      missionBox.innerHTML = `도시 ${cityIndex + 1} / ${totalCities} · 현재 도시 ${lapInCity}바퀴째 · 5바퀴 완주 후 다음 도시 이동`;
+      document.body.style.background = `radial-gradient(circle at top, ${c.bgTop} 0%, ${c.bgMid} 42%, #020617 100%)`;
+    }
+
+    function updateHud() {
+      scoreText.textContent = Math.floor(score);
+      coinText.textContent = coinsCollected;
+      if (shieldTimer > 0) itemText.textContent = `🛡️${Math.ceil(shieldTimer)}`;
+      else if (slowTimer > 0) itemText.textContent = `⏱️${Math.ceil(slowTimer)}`;
+      else itemText.textContent = "-";
+    }
+
+    function unlockAudio() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+    }
+
+    function playTone(freq, duration, type = "square", volume = 0.04) {
+      if (!audioCtx) return;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(volume, audioCtx.currentTime + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+      osc.start();
+      osc.stop(audioCtx.currentTime + duration);
+    }
+
+    function playSfx(type) {
+      unlockAudio();
+      if (type === "coin") playTone(920, 0.08, "triangle", 0.07);
+      if (type === "move") playTone(220, 0.04, "square", 0.03);
+      if (type === "item") playTone(650, 0.15, "sine", 0.07);
+      if (type === "finish") {
+        playTone(700, 0.08, "triangle", 0.05);
+        setTimeout(() => playTone(880, 0.1, "triangle", 0.06), 90);
+      }
+      if (type === "crash") playTone(95, 0.3, "sawtooth", 0.08);
+    }
+
+    function startBgm() {
+      unlockAudio();
+      stopBgm();
+      const melody = [523, 659, 784, 659, 587, 740, 880, 740, 523, 659, 932, 880];
+      const bass = [131, 131, 147, 147, 165, 165, 147, 147, 131, 131, 123, 123];
+
+      bgmInterval = setInterval(() => {
+        if (!bgmOn || gameState !== "playing") return;
+        playTone(melody[bgmStep % melody.length], 0.08, "square", 0.024);
+        if (bgmStep % 2 === 0) playTone(bass[bgmStep % bass.length], 0.14, "triangle", 0.027);
+        bgmStep++;
+      }, 165);
+    }
+
+    function stopBgm() {
+      if (bgmInterval) {
+        clearInterval(bgmInterval);
+        bgmInterval = null;
+      }
+    }
+
+    function speak(text) {
+      if (!voiceOn) return;
+      if (!window.speechSynthesis) return;
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = "ko-KR";
+      utter.rate = 1.03;
+      utter.pitch = 1.12;
+      utter.volume = 0.95;
+      window.speechSynthesis.speak(utter);
+    }
+
+    function resizeCanvas() {
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = Math.floor(rect.width * window.devicePixelRatio);
+      canvas.height = Math.floor(rect.height * window.devicePixelRatio);
+      ctx.setTransform(window.devicePixelRatio, 0, 0, window.devicePixelRatio, 0, 0);
+
+      W = rect.width;
+      H = rect.height;
+      road.w = W * 0.60;
+      road.x = (W - road.w) / 2;
+      road.laneW = road.w / LANE_COUNT;
+
+      if (player) {
+        player.w = road.laneW * 0.72;
+        player.h = player.w * 1.55;
+        player.y = H - 118;
+        player.x = getLaneCenter(player.lane) - player.w / 2;
+        player.targetX = player.x;
+      }
+    }
+
+    window.addEventListener("resize", resizeCanvas);
+
+    function initGame() {
+      cityIndex = 0;
+      lapInCity = 1;
+      score = 0;
+      coinsCollected = 0;
+      baseSpeed = 250;
+      currentSpeed = baseSpeed;
+      distance = 0;
+      distanceToFinish = 2200;
+
+      enemySpawnTimer = 0;
+      coinSpawnTimer = 0.8;
+      itemSpawnTimer = 4.5;
+
+      slowTimer = 0;
+      shieldTimer = 0;
+      finishSequence = false;
+      finishTriggered = false;
+      finishLineY = -120;
+
+      enemies = [];
+      coins = [];
+      items = [];
+      particles = [];
+      road.lineOffset = 0;
+
+      resizeCanvas();
+
+      player = {
+        lane: 1,
+        w: road.laneW * 0.72,
+        h: road.laneW * 0.72 * 1.55,
+        y: H - 118,
+        x: 0,
+        targetX: 0,
+        color: selectedCarColor
+      };
+      player.x = getLaneCenter(player.lane) - player.w / 2;
+      player.targetX = player.x;
+
+      updateCityUI();
+      updateHud();
+    }
+
+    function startCountdown() {
+      startOverlay.classList.add("hidden");
+      gameOverOverlay.classList.add("hidden");
+      pauseOverlay.classList.add("hidden");
+      countOverlay.classList.remove("hidden");
+
+      let count = 3;
+      countText.textContent = count;
+      speak("준비");
+
+      const timer = setInterval(() => {
+        count--;
+        if (count > 0) {
+          countText.textContent = count;
+          playSfx("move");
+        } else {
+          clearInterval(timer);
+          countText.textContent = "GO!";
+          playSfx("finish");
+          setTimeout(() => {
+            countOverlay.classList.add("hidden");
+            gameState = "playing";
+            lastTime = performance.now();
+            startBgm();
+            speak(currentCity().voice);
+            cancelAnimationFrame(animationId);
+            animationId = requestAnimationFrame(loop);
+          }, 450);
+        }
+      }, 700);
+    }
+
+    function startGame() {
+      unlockAudio();
+      initGame();
+      gameOverTitle.textContent = "GAME OVER";
+      gameState = "countdown";
+      startCountdown();
+    }
+
+    function gameOver(title = "GAME OVER", message = null) {
+      gameState = "over";
+      stopBgm();
+      cancelAnimationFrame(animationId);
+      playSfx("crash");
+
+      if (Math.floor(score) > bestScore) {
+        bestScore = Math.floor(score);
+        localStorage.setItem("worldCityRacerBestV12", bestScore);
+      }
+
+      gameOverTitle.textContent = title;
+      finalText.innerHTML = message || `
+        최종 기록<br>
+        도시: <b>${cityIndex + 1}/${totalCities}</b><br>
+        현재 랩: <b>${lapInCity}/${lapsPerCity}</b><br>
+        SCORE: <b>${Math.floor(score)}</b><br>
+        COIN: <b>${coinsCollected}</b><br>
+        BEST: <b>${bestScore}</b>
+      `;
+      gameOverOverlay.classList.remove("hidden");
+      updateHud();
+    }
+
+    function getLaneCenter(lane) {
+      return road.x + road.laneW * lane + road.laneW / 2;
+    }
+
+    function moveLeft() {
+      if (gameState !== "playing") return;
+      if (player.lane > 0) {
+        player.lane--;
+        player.targetX = getLaneCenter(player.lane) - player.w / 2;
+        playSfx("move");
+      }
+    }
+
+    function moveRight() {
+      if (gameState !== "playing") return;
+      if (player.lane < LANE_COUNT - 1) {
+        player.lane++;
+        player.targetX = getLaneCenter(player.lane) - player.w / 2;
+        playSfx("move");
+      }
+    }
+
+    function togglePause() {
+      if (gameState === "playing") {
+        gameState = "paused";
+        cancelAnimationFrame(animationId);
+        stopBgm();
+        pauseOverlay.classList.remove("hidden");
+      } else if (gameState === "paused") {
+        resumeGame();
+      }
+    }
+
+    function resumeGame() {
+      if (gameState !== "paused") return;
+      gameState = "playing";
+      pauseOverlay.classList.add("hidden");
+      lastTime = performance.now();
+      startBgm();
+      animationId = requestAnimationFrame(loop);
+    }
+
+    function spawnEnemy() {
+      const lane = Math.floor(Math.random() * LANE_COUNT);
+      const r = Math.random();
+
+      let type = "sedan";
+      if (r < 0.18) type = "bike";
+      else if (r < 0.44) type = "sedan";
+      else if (r < 0.68) type = "suv";
+      else if (r < 0.86) type = "bus";
+      else type = "truck";
+
+      let w = road.laneW * 0.66;
+      let h = w * 1.45;
+
+      if (type === "bike") { w = road.laneW * 0.34; h = w * 1.9; }
+      if (type === "sedan") { w = road.laneW * 0.58; h = w * 1.55; }
+      if (type === "suv") { w = road.laneW * 0.62; h = w * 1.62; }
+      if (type === "bus") { w = road.laneW * 0.68; h = w * 1.95; }
+      if (type === "truck") { w = road.laneW * 0.72; h = w * 2.1; }
+
+      const colors = ["#22c55e", "#3b82f6", "#ef4444", "#f97316", "#a855f7", "#64748b", "#facc15"];
+
+      enemies.push({
+        type,
+        lane,
+        x: getLaneCenter(lane) - w / 2,
+        y: -h - 20,
+        w,
+        h,
+        color: type === "truck" ? "#78716c" : colors[Math.floor(Math.random() * colors.length)],
+        passed: false,
+        destroyed: false
+      });
+    }
+
+    function spawnCoin() {
+      const lane = Math.floor(Math.random() * LANE_COUNT);
+      const size = Math.min(28, road.laneW * 0.32);
+      coins.push({
+        x: getLaneCenter(lane) - size / 2,
+        y: -size - 20,
+        w: size,
+        h: size,
+        angle: 0,
+        collected: false
+      });
+    }
+
+    function spawnItem() {
+      const lane = Math.floor(Math.random() * LANE_COUNT);
+      const size = Math.min(40, road.laneW * 0.42);
+      const type = Math.random() > 0.5 ? "shield" : "slow";
+      items.push({
+        type,
+        x: getLaneCenter(lane) - size / 2,
+        y: -size - 20,
+        w: size,
+        h: size,
+        angle: 0,
+        collected: false
+      });
+    }
+
+    function beginFinishSequence() {
+      finishSequence = true;
+      finishTriggered = false;
+      finishLineY = -90;
+      speak("골인지점이 보여요!");
+    }
+
+    function completeLap() {
+      finishTriggered = true;
+      finishSequence = false;
+      distance = 0;
+      finishLineY = -120;
+      score += 700;
+      baseSpeed += 14;
+      playSfx("finish");
+      createBurst(W / 2, H * 0.35, "#facc15", 40);
+
+      if (lapInCity < lapsPerCity) {
+        lapInCity++;
+        flash(lapText);
+        speak(`${lapInCity} 랩 시작!`);
+      } else {
+        cityIndex++;
+        if (cityIndex >= totalCities) {
+          speak("세계 도시 투어 완주!");
+          gameOver("TOUR CLEAR", `
+            세계 도시 투어 완주!<br>
+            SCORE: <b>${Math.floor(score)}</b><br>
+            COIN: <b>${coinsCollected}</b><br>
+            BEST: <b>${Math.max(bestScore, Math.floor(score))}</b>
+          `);
+          return;
+        } else {
+          lapInCity = 1;
+          enemies = [];
+          coins = [];
+          items = [];
+          speak(`다음 도시로 이동합니다. ${currentCity().name}`);
+        }
+      }
+
+      updateCityUI();
+      updateHud();
+    }
+
+    function loop(now) {
+      if (gameState !== "playing") return;
+      const dt = Math.min((now - lastTime) / 1000, 0.033);
+      lastTime = now;
+      update(dt);
+      draw();
+      animationId = requestAnimationFrame(loop);
+    }
+
+    function update(dt) {
+      if (slowTimer > 0) slowTimer -= dt;
+      if (shieldTimer > 0) shieldTimer -= dt;
+
+      currentSpeed = slowTimer > 0 ? baseSpeed * 0.62 : baseSpeed;
+      player.x += (player.targetX - player.x) * Math.min(1, dt * 12);
+
+      road.lineOffset += currentSpeed * dt;
+      if (road.lineOffset > 100) road.lineOffset = 0;
+
+      if (!finishSequence) {
+        distance += currentSpeed * dt;
+        if (distance >= distanceToFinish * 0.90) beginFinishSequence();
+      } else {
+        finishLineY += currentSpeed * dt;
+        if (!finishTriggered && finishLineY > player.y + player.h * 0.35) completeLap();
+      }
+
+      score += dt * currentSpeed * 0.08;
+
+      if (!finishSequence) {
+        enemySpawnTimer -= dt;
+        coinSpawnTimer -= dt;
+        itemSpawnTimer -= dt;
+
+        const enemyDelay = Math.max(0.42, 0.95 - cityIndex * 0.03 - lapInCity * 0.04);
+
+        if (enemySpawnTimer <= 0) {
+          spawnEnemy();
+          enemySpawnTimer = enemyDelay;
+        }
+
+        if (coinSpawnTimer <= 0) {
+          spawnCoin();
+          coinSpawnTimer = 0.75 + Math.random() * 0.9;
+        }
+
+        if (itemSpawnTimer <= 0) {
+          spawnItem();
+          itemSpawnTimer = 5 + Math.random() * 4;
+        }
+      }
+
+      enemies.forEach(v => {
+        v.y += currentSpeed * dt;
+
+        if (!v.passed && v.y > player.y + player.h) {
+          v.passed = true;
+          score += 80;
+        }
+
+        if (isColliding(player, v)) {
+          if (shieldTimer > 0) {
+            v.destroyed = true;
+            score += 180;
+            createBurst(v.x + v.w / 2, v.y + v.h / 2, "#60a5fa", 18);
+            playSfx("item");
+          } else {
+            createBurst(player.x + player.w / 2, player.y + player.h / 2, "#ef4444", 55);
+            speak("앗! 충돌했어요.");
+            gameOver();
+          }
+        }
+      });
+
+      coins.forEach(c => {
+        c.y += currentSpeed * dt;
+        c.angle += dt * 7;
+        if (isColliding(player, c)) {
+          c.collected = true;
+          coinsCollected++;
+          score += 120;
+          playSfx("coin");
+          createBurst(c.x + c.w / 2, c.y + c.h / 2, "#facc15", 14);
+          if (coinsCollected === 5 || coinsCollected === 10 || coinsCollected === 20) speak(`코인 ${coinsCollected}개!`);
+        }
+      });
+
+      items.forEach(i => {
+        i.y += currentSpeed * dt;
+        i.angle += dt * 5;
+        if (isColliding(player, i)) {
+          i.collected = true;
+          score += 200;
+          playSfx("item");
+          if (i.type === "slow") {
+            slowTimer = 4.5;
+            speak("시간이 느려졌어요!");
+          } else {
+            shieldTimer = 5.5;
+            speak("방패 아이템!");
+          }
+          createBurst(i.x + i.w / 2, i.y + i.h / 2, "#a78bfa", 20);
+        }
+      });
+
+      enemies = enemies.filter(v => v.y < H + 120 && !v.destroyed);
+      coins = coins.filter(c => c.y < H + 100 && !c.collected);
+      items = items.filter(i => i.y < H + 100 && !i.collected);
+
+      particles.forEach(p => {
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.life -= dt;
+      });
+      particles = particles.filter(p => p.life > 0);
+
+      updateHud();
+    }
+
+    function isColliding(a, b) {
+      const pa = 8;
+      const pb = 6;
+      return (
+        a.x + pa < b.x + b.w - pb &&
+        a.x + a.w - pa > b.x + pb &&
+        a.y + pa < b.y + b.h - pb &&
+        a.y + a.h - pa > b.y + pb
+      );
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, W, H);
+      drawBackground();
+      drawRoad();
+      drawRoadDetails();
+      drawFinishLine();
+      drawCoins();
+      drawItems();
+      drawEnemies();
+      drawPlayer();
+      drawParticles();
+      drawOverlayEffects();
+      drawProgressInfo();
+    }
+
+    function drawBackground() {
+      const city = currentCity();
+
+      const sky = ctx.createLinearGradient(0, 0, 0, H);
+      sky.addColorStop(0, city.bgTop);
+      sky.addColorStop(0.45, city.bgMid);
+      sky.addColorStop(1, "#0f172a");
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, W, H);
+
+      drawSideBuildings();
+      drawLandmark(city.landmark);
+      drawClouds();
+    }
+
+    function drawClouds() {
+      ctx.fillStyle = "rgba(255,255,255,0.7)";
+      for (let i = 0; i < 8; i++) {
+        const x = (i * 73 + road.lineOffset * 0.16) % (W + 40) - 20;
+        const y = 24 + (i % 4) * 18;
+        ctx.beginPath();
+        ctx.arc(x, y, 8, 0, Math.PI * 2);
+        ctx.arc(x + 10, y - 4, 9, 0, Math.PI * 2);
+        ctx.arc(x + 20, y, 8, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    function drawSideBuildings() {
+      const leftWidth = road.x;
+      const rightX = road.x + road.w;
+      const rightWidth = W - rightX;
+
+      for (let side = 0; side < 2; side++) {
+        const baseX = side === 0 ? 0 : rightX;
+        const zoneW = side === 0 ? leftWidth : rightWidth;
+
+        for (let i = 0; i < 7; i++) {
+          const bw = Math.max(22, zoneW * 0.18);
+          const bh = 70 + ((i * 37) % 80);
+          const x = baseX + 8 + (i % 3) * (bw + 10);
+          const y = H * 0.36 + (i * 12);
+
+          ctx.fillStyle = i % 2 === 0 ? "rgba(30,41,59,0.85)" : "rgba(51,65,85,0.85)";
+          ctx.fillRect(x, y, bw, bh);
+
+          ctx.fillStyle = "rgba(254,240,138,0.75)";
+          for (let r = 0; r < 5; r++) {
+            for (let c = 0; c < 2; c++) {
+              ctx.fillRect(x + 5 + c * 10, y + 8 + r * 12, 5, 6);
+            }
+          }
+        }
+      }
+    }
+
+    function drawLandmark(type) {
+      ctx.save();
+      ctx.globalAlpha = 0.55;
+      ctx.fillStyle = "rgba(255,255,255,0.92)";
+      ctx.strokeStyle = "rgba(255,255,255,0.92)";
+      ctx.lineWidth = 3;
+
+      const lx = road.x * 0.52;
+      const rx = road.x + road.w + (W - road.x - road.w) * 0.48;
+      const y1 = H * 0.33;
+      const y2 = H * 0.40;
+
+      if (type === "seoul") {
+        drawTower(lx, y1, 70);
+        drawTower(rx, y2, 50);
+      } else if (type === "beijing") {
+        drawWall(lx - 35, y1 + 35, 100);
+        drawWall(rx - 35, y2 + 20, 90);
+      } else if (type === "newyork") {
+        drawLiberty(lx, y1 + 35, 58);
+        drawSkyscraper(rx - 10, y2 - 10, 52);
+      } else if (type === "paris") {
+        drawEiffel(lx, y1 + 20, 75);
+        drawEiffel(rx, y2 + 15, 55);
+      } else if (type === "tokyo") {
+        drawTokyoTower(lx, y1 + 10, 70);
+        drawTokyoTower(rx, y2 + 20, 48);
+      }
+      ctx.restore();
+    }
+
+    function drawTower(x, y, s) {
+      ctx.beginPath();
+      ctx.moveTo(x, y - s);
+      ctx.lineTo(x - s * 0.22, y + s);
+      ctx.lineTo(x + s * 0.22, y + s);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillRect(x - s * 0.42, y - s * 0.22, s * 0.84, 6);
+      ctx.fillRect(x - s * 0.30, y + s * 0.18, s * 0.60, 6);
+    }
+
+    function drawTokyoTower(x, y, s) {
+      ctx.beginPath();
+      ctx.moveTo(x, y - s);
+      ctx.lineTo(x - s * 0.24, y + s);
+      ctx.lineTo(x + s * 0.24, y + s);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = "rgba(239,68,68,0.95)";
+      ctx.fillRect(x - s * 0.44, y - s * 0.20, s * 0.88, 7);
+      ctx.fillRect(x - s * 0.28, y + s * 0.24, s * 0.56, 7);
+      ctx.fillStyle = "rgba(255,255,255,0.92)";
+    }
+
+    function drawWall(x, y, s) {
+      for (let i = 0; i < 5; i++) {
+        ctx.fillRect(x + i * s * 0.22, y + Math.sin(i) * 8, s * 0.20, s * 0.24);
+      }
+      ctx.fillRect(x, y + s * 0.22, s * 1.1, 7);
+    }
+
+    function drawLiberty(x, y, s) {
+      ctx.fillRect(x - s * 0.12, y - s * 0.05, s * 0.24, s * 0.85);
+      ctx.beginPath();
+      ctx.arc(x, y - s * 0.22, s * 0.16, 0, Math.PI * 2);
+      ctx.fill();
+      for (let i = 0; i < 6; i++) {
+        ctx.beginPath();
+        ctx.moveTo(x, y - s * 0.35);
+        ctx.lineTo(x + Math.cos(i) * s * 0.30, y - s * 0.35 + Math.sin(i) * s * 0.22);
+        ctx.stroke();
+      }
+      ctx.beginPath();
+      ctx.moveTo(x + s * 0.14, y - s * 0.03);
+      ctx.lineTo(x + s * 0.42, y - s * 0.48);
+      ctx.stroke();
+    }
+
+    function drawSkyscraper(x, y, s) {
+      ctx.fillRect(x - s * 0.18, y - s, s * 0.36, s * 2);
+      for (let i = 0; i < 8; i++) {
+        ctx.fillRect(x - s * 0.11, y - s + 10 + i * 12, 4, 5);
+        ctx.fillRect(x + s * 0.02, y - s + 10 + i * 12, 4, 5);
+      }
+    }
+
+    function drawEiffel(x, y, s) {
+      ctx.beginPath();
+      ctx.moveTo(x, y - s);
+      ctx.lineTo(x - s * 0.36, y + s);
+      ctx.lineTo(x + s * 0.36, y + s);
+      ctx.closePath();
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(x - s * 0.20, y);
+      ctx.lineTo(x + s * 0.20, y);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(x - s * 0.28, y + s * 0.45);
+      ctx.lineTo(x + s * 0.28, y + s * 0.45);
+      ctx.stroke();
+    }
+
+    function drawRoad() {
+      ctx.fillStyle = "#4b5563";
+      ctx.fillRect(road.x, 0, road.w, H);
+
+      ctx.fillStyle = "#94a3b8";
+      ctx.fillRect(road.x - 16, 0, 16, H);
+      ctx.fillRect(road.x + road.w, 0, 16, H);
+
+      ctx.fillStyle = "#475569";
+      ctx.fillRect(0, H * 0.52, road.x - 16, H);
+      ctx.fillRect(road.x + road.w + 16, H * 0.52, W - (road.x + road.w + 16), H);
+
+      ctx.fillStyle = "#fef08a";
+      ctx.fillRect(road.x + 4, 0, 4, H);
+      ctx.fillRect(road.x + road.w - 8, 0, 4, H);
+
+      for (let lane = 1; lane < LANE_COUNT; lane++) {
+        const x = road.x + lane * road.laneW;
+        for (let y = -100; y < H + 100; y += 88) {
+          ctx.fillStyle = "#e5e7eb";
+          ctx.fillRect(x - 3, y + road.lineOffset, 6, 46);
+        }
+      }
+    }
+
+    function drawRoadDetails() {
+      for (let i = 0; i < 4; i++) {
+        const y = H * 0.12 + i * 5;
+        ctx.fillStyle = "rgba(255,255,255,0.05)";
+        ctx.fillRect(road.x + 18, y, road.w - 36, 2);
+      }
+
+      for (let i = 0; i < 6; i++) {
+        const y = (i * 120 + road.lineOffset * 0.55) % (H + 160) - 80;
+        drawStreetLamp(road.x - 28, y);
+        drawStreetLamp(road.x + road.w + 28, y);
+      }
+
+      for (let i = 0; i < 8; i++) {
+        const y = (i * 95 + road.lineOffset * 0.40) % (H + 120) - 60;
+        drawTree(road.x - 52, y + 20);
+        drawTree(road.x + road.w + 52, y + 10);
+      }
+    }
+
+    function drawStreetLamp(x, y) {
+      ctx.strokeStyle = "rgba(226,232,240,0.85)";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(x, y + 40);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(x + (x < W / 2 ? 10 : -10), y - 10);
+      ctx.stroke();
+
+      ctx.fillStyle = "rgba(253,224,71,0.8)";
+      ctx.beginPath();
+      ctx.arc(x + (x < W / 2 ? 10 : -10), y - 10, 4, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    function drawTree(x, y) {
+      ctx.fillStyle = "#14532d";
+      ctx.beginPath();
+      ctx.arc(x, y, 10, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#854d0e";
+      ctx.fillRect(x - 2, y + 8, 4, 10);
+    }
+
+    function drawFinishLine() {
+      if (!finishSequence && distance < distanceToFinish * 0.85) return;
+
+      const y = finishSequence ? finishLineY : 40;
+      const tileW = road.w / 10;
+      const tileH = 16;
+
+      for (let row = 0; row < 2; row++) {
+        for (let col = 0; col < 10; col++) {
+          ctx.fillStyle = (row + col) % 2 === 0 ? "#ffffff" : "#111827";
+          ctx.fillRect(road.x + col * tileW, y + row * tileH, tileW, tileH);
+        }
+      }
+
+      ctx.fillStyle = "rgba(255,255,255,0.92)";
+      ctx.font = "bold 13px Arial";
+      ctx.textAlign = "center";
+      ctx.fillText("FINISH", W / 2, y - 8);
+    }
+
+    function drawProgressInfo() {
+      const barW = road.w * 0.72;
+      const x = road.x + road.w * 0.14;
+      const y = 14;
+      const progress = finishSequence ? 1 : Math.min(1, distance / (distanceToFinish * 0.90));
+
+      ctx.fillStyle = "rgba(0,0,0,0.45)";
+      roundRect(x, y, barW, 8, 8);
+      ctx.fill();
+
+      ctx.fillStyle = "#facc15";
+      roundRect(x, y, barW * progress, 8, 8);
+      ctx.fill();
+
+      ctx.fillStyle = "white";
+      ctx.font = "bold 10px Arial";
+      ctx.textAlign = "center";
+      ctx.fillText("LAP PROGRESS", W / 2, y + 22);
+    }
+
+    function drawPlayer() {
+      drawVehicle(player.x, player.y, player.w, player.h, player.color, "player");
+      if (shieldTimer > 0) {
+        ctx.save();
+        ctx.strokeStyle = "rgba(96,165,250,0.95)";
+        ctx.lineWidth = 4;
+        ctx.shadowColor = "#60a5fa";
+        ctx.shadowBlur = 16;
+        ctx.beginPath();
+        ctx.arc(player.x + player.w / 2, player.y + player.h / 2, player.h * 0.58, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    function drawEnemies() {
+      enemies.forEach(v => drawVehicle(v.x, v.y, v.w, v.h, v.color, v.type));
+    }
+
+    function drawVehicle(x, y, w, h, color, type) {
+      ctx.save();
+
+      ctx.fillStyle = "rgba(0,0,0,0.28)";
+      roundRect(x + w * 0.05, y + h * 0.06, w * 0.9, h * 0.92, 12);
+      ctx.fill();
+
+      if (type === "bike") {
+        ctx.fillStyle = "#111827";
+        ctx.beginPath(); ctx.arc(x + w * 0.28, y + h * 0.82, w * 0.12, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(x + w * 0.72, y + h * 0.82, w * 0.12, 0, Math.PI * 2); ctx.fill();
+
+        ctx.fillStyle = color;
+        roundRect(x + w * 0.34, y + h * 0.18, w * 0.32, h * 0.62, 10);
+        ctx.fill();
+
+        ctx.fillStyle = "#dbeafe";
+        roundRect(x + w * 0.38, y + h * 0.20, w * 0.24, h * 0.16, 8);
+        ctx.fill();
+
+        ctx.strokeStyle = "#111827";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(x + w * 0.34, y + h * 0.36);
+        ctx.lineTo(x + w * 0.20, y + h * 0.26);
+        ctx.moveTo(x + w * 0.66, y + h * 0.36);
+        ctx.lineTo(x + w * 0.80, y + h * 0.26);
+        ctx.stroke();
+      } else if (type === "bus") {
+        ctx.fillStyle = color;
+        roundRect(x, y, w, h, 14);
+        ctx.fill();
+
+        ctx.fillStyle = "#dbeafe";
+        for (let i = 0; i < 3; i++) {
+          roundRect(x + w * 0.16, y + h * (0.12 + i * 0.18), w * 0.68, h * 0.10, 5);
+          ctx.fill();
+        }
+
+        ctx.fillStyle = "#1f2937";
+        roundRect(x + w * 0.14, y + h * 0.75, w * 0.72, h * 0.10, 5);
+        ctx.fill();
+
+        drawWheels(x, y, w, h);
+      } else if (type === "truck") {
+        ctx.fillStyle = "#6b7280";
+        roundRect(x + w * 0.08, y + h * 0.22, w * 0.84, h * 0.56, 10);
+        ctx.fill();
+
+        ctx.fillStyle = color;
+        roundRect(x + w * 0.16, y + h * 0.08, w * 0.68, h * 0.24, 8);
+        ctx.fill();
+
+        ctx.fillStyle = "#dbeafe";
+        roundRect(x + w * 0.22, y + h * 0.11, w * 0.56, h * 0.10, 6);
+        ctx.fill();
+
+        ctx.fillStyle = "#ef4444";
+        ctx.fillRect(x + w * 0.15, y + h * 0.82, w * 0.10, h * 0.04);
+        ctx.fillRect(x + w * 0.75, y + h * 0.82, w * 0.10, h * 0.04);
+
+        drawWheels(x, y, w, h);
+      } else {
+        ctx.fillStyle = color;
+        roundRect(x, y, w, h, 14);
+        ctx.fill();
+
+        ctx.fillStyle = type === "player" ? "#fee2e2" : "#dbeafe";
+        roundRect(x + w * 0.16, y + h * 0.14, w * 0.68, h * 0.18, 8);
+        ctx.fill();
+
+        ctx.fillStyle = "rgba(255,255,255,0.45)";
+        roundRect(x + w * 0.23, y + h * 0.40, w * 0.54, h * 0.15, 8);
+        ctx.fill();
+
+        ctx.fillStyle = type === "suv" ? "rgba(255,255,255,0.22)" : "rgba(255,255,255,0.14)";
+        roundRect(x + w * 0.20, y + h * 0.62, w * 0.60, h * 0.10, 6);
+        ctx.fill();
+
+        ctx.fillStyle = "#fef08a";
+        roundRect(x + w * 0.18, y + h * 0.02, w * 0.18, h * 0.05, 3);
+        ctx.fill();
+        roundRect(x + w * 0.64, y + h * 0.02, w * 0.18, h * 0.05, 3);
+        ctx.fill();
+
+        ctx.fillStyle = "#ef4444";
+        roundRect(x + w * 0.18, y + h * 0.92, w * 0.16, h * 0.04, 2);
+        ctx.fill();
+        roundRect(x + w * 0.66, y + h * 0.92, w * 0.16, h * 0.04, 2);
+        ctx.fill();
+
+        drawWheels(x, y, w, h);
+      }
+
+      if (type === "player") {
+        ctx.fillStyle = "#fef3c7";
+        ctx.beginPath();
+        ctx.moveTo(x + w * 0.22, y + h);
+        ctx.lineTo(x + w * 0.38, y + h + 15);
+        ctx.lineTo(x + w * 0.5, y + h);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.moveTo(x + w * 0.5, y + h);
+        ctx.lineTo(x + w * 0.62, y + h + 15);
+        ctx.lineTo(x + w * 0.78, y + h);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      ctx.restore();
+    }
+
+    function drawWheels(x, y, w, h) {
+      ctx.fillStyle = "#111827";
+      roundRect(x - w * 0.06, y + h * 0.18, w * 0.12, h * 0.18, 4); ctx.fill();
+      roundRect(x + w * 0.94, y + h * 0.18, w * 0.12, h * 0.18, 4); ctx.fill();
+      roundRect(x - w * 0.06, y + h * 0.62, w * 0.12, h * 0.18, 4); ctx.fill();
+      roundRect(x + w * 0.94, y + h * 0.62, w * 0.12, h * 0.18, 4); ctx.fill();
+    }
+
+    function drawCoins() {
+      coins.forEach(c => {
+        ctx.save();
+        ctx.translate(c.x + c.w / 2, c.y + c.h / 2);
+        ctx.rotate(c.angle);
+        ctx.fillStyle = "#facc15";
+        ctx.shadowColor = "#facc15";
+        ctx.shadowBlur = 10;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, c.w * 0.48, c.h * 0.56, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.shadowBlur = 0;
+        ctx.strokeStyle = "#92400e";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, c.w * 0.28, c.h * 0.32, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      });
+    }
+
+    function drawItems() {
+      items.forEach(i => {
+        ctx.save();
+        ctx.translate(i.x + i.w / 2, i.y + i.h / 2);
+        ctx.rotate(i.angle);
+
+        const color = i.type === "shield" ? "#a78bfa" : "#38bdf8";
+        const label = i.type === "shield" ? "SAFE" : "TIME";
+
+        ctx.fillStyle = color;
+        ctx.shadowColor = color;
+        ctx.shadowBlur = 18;
+        ctx.beginPath();
+        ctx.arc(0, 0, i.w / 2, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = "white";
+        ctx.font = "bold 11px Arial";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(label, 0, 0);
+
+        ctx.restore();
+      });
+    }
+
+    function drawParticles() {
+      particles.forEach(p => {
+        ctx.globalAlpha = Math.max(0, p.life);
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalAlpha = 1;
+      });
+    }
+
+    function drawOverlayEffects() {
+      if (slowTimer > 0) {
+        ctx.fillStyle = "rgba(56,189,248,0.08)";
+        ctx.fillRect(0, 0, W, H);
+        drawCenterText("TIME SLOW!", 62);
+      }
+      if (shieldTimer > 0) {
+        ctx.fillStyle = "rgba(167,139,250,0.08)";
+        ctx.fillRect(0, 0, W, H);
+        drawCenterText("SHIELD ON!", 88);
+      }
+      if (finishSequence) {
+        ctx.fillStyle = "rgba(250,204,21,0.05)";
+        ctx.fillRect(0, 0, W, H);
+        drawCenterText("GO TO FINISH!", 114);
+      }
+    }
+
+    function drawCenterText(text, y) {
+      ctx.fillStyle = "rgba(255,255,255,0.92)";
+      ctx.font = "bold 17px Arial";
+      ctx.textAlign = "center";
+      ctx.fillText(text, W / 2, y);
+    }
+
+    function createBurst(x, y, color, count) {
+      for (let i = 0; i < count; i++) {
+        particles.push({
+          x, y,
+          vx: (Math.random() - 0.5) * 320,
+          vy: (Math.random() - 0.5) * 320,
+          size: 2 + Math.random() * 5,
+          life: 0.4 + Math.random() * 0.6,
+          color
+        });
+      }
+    }
+
+    function flash(el) {
+      el.classList.remove("flash");
+      void el.offsetWidth;
+      el.classList.add("flash");
+    }
+
+    function roundRect(x, y, w, h, r) {
+      const radius = Math.min(r, w / 2, h / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + radius, y);
+      ctx.lineTo(x + w - radius, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + radius);
+      ctx.lineTo(x + w, y + h - radius);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - radius, y + h);
+      ctx.lineTo(x + radius, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - radius);
+      ctx.lineTo(x, y + radius);
+      ctx.quadraticCurveTo(x, y, x + radius, y);
+      ctx.closePath();
+    }
+
+    leftBtn.addEventListener("click", moveLeft);
+    rightBtn.addEventListener("click", moveRight);
+    pauseBtn.addEventListener("click", togglePause);
+    startBtn.addEventListener("click", startGame);
+    restartBtn.addEventListener("click", startGame);
+    resumeBtn.addEventListener("click", resumeGame);
+
+    bgmBtn.addEventListener("click", () => {
+      bgmOn = !bgmOn;
+      bgmBtn.textContent = bgmOn ? "🎵 BGM ON" : "🔇 BGM OFF";
+      if (!bgmOn) stopBgm();
+      if (bgmOn && gameState === "playing") startBgm();
+    });
+
+    voiceBtn.addEventListener("click", () => {
+      voiceOn = !voiceOn;
+      voiceBtn.textContent = voiceOn ? "🗣️ VOICE ON" : "🔕 VOICE OFF";
+      if (!voiceOn && window.speechSynthesis) window.speechSynthesis.cancel();
+      if (voiceOn) speak("음성 안내 켜짐");
+    });
+
+    resetBtn.addEventListener("click", () => {
+      bestScore = 0;
+      localStorage.setItem("worldCityRacerBestV12", "0");
+      updateHud();
+    });
+
+    carChoices.forEach(choice => {
+      choice.addEventListener("click", () => {
+        carChoices.forEach(c => c.classList.remove("active"));
+        choice.classList.add("active");
+        selectedCarColor = choice.dataset.car;
+        playSfx("coin");
+      });
+    });
+
+    document.addEventListener("keydown", e => {
+      if (e.key === "ArrowLeft") moveLeft();
+      if (e.key === "ArrowRight") moveRight();
+      if (e.code === "Space") {
+        e.preventDefault();
+        togglePause();
+      }
+      if (e.key === "Enter") {
+        if (gameState === "ready" || gameState === "over") startGame();
+        else if (gameState === "paused") resumeGame();
+      }
+    });
+
+    resizeCanvas();
+    initGame();
+    draw();
+  </script>
+</body>
+</html>
